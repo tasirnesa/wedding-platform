@@ -14,6 +14,39 @@ Initial market: Ethiopia (`ETB`, `Africa/Addis_Ababa`, Amharic & English).
 - `shared/` — Shared types, enums, validation schemas, and constants across backend, frontend, and mobile.
 - `docs/` — SRS (`srs/`), Phase 0 discovery reports (`discovery/`), and Phase 1 architecture docs (`architecture/`).
 
+## Getting Started
+
+You need Node.js 22 and a PostgreSQL server that already holds the `wedding_platform` database.
+
+1. Install everything. This also builds `shared/` and generates the Prisma client:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your `wedding_platform` connection string.
+
+3. Start the apps (each in its own terminal):
+
+   ```bash
+   npm run dev:backend    # API on http://localhost:3000 - check /health
+   npm run dev:frontend   # web app on http://localhost:5173
+   ```
+
+If you install with `--ignore-scripts`, run `npm run build:shared` and `npm run prisma:generate` once afterwards.
+
+### Commands
+
+| Command                | What it does                                                    |
+| ---------------------- | --------------------------------------------------------------- |
+| `npm run dev:backend`  | Runs the NestJS API and restarts it when backend code changes.  |
+| `npm run dev:frontend` | Runs the web app with hot reload.                               |
+| `npm run dev:mobile`   | Runs the Expo app.                                              |
+| `npm run dev:shared`   | Rebuilds `shared/` on change. Run it when you edit shared code. |
+| `npm run build`        | Builds `shared/`, then the backend, then the web app.           |
+| `npm run typecheck`    | Type-checks all four workspaces.                                |
+| `npm run format`       | Formats the whole repository with Prettier.                     |
+
 ## Workflow
 
 Follow the **WEDORA Step-by-Step AI Development Prompt Playbook**:

@@ -1,0 +1,26 @@
+{
+  "name": "wedora-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WEDORA – Digital Wedding Invitation & Celebration Management Platform",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend",
+    "mobile"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=backend run start:dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:mobile": "npm --workspace=mobile run start",
+    "build:shared": "npm --workspace=shared run build",
+    "build:backend": "npm --workspace=backend run build",
+    "build:frontend": "npm --workspace=frontend run build",
+    "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "lint": "npm --workspaces --if-present run lint",
+    "test": "npm --workspaces --if-present run test",
+    "prisma:pull": "npm --workspace=backend run prisma:pull",
+    "prisma:generate": "npm --workspace=backend run prisma:generate"
+  }
+}

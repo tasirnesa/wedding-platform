@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Build & cache outputs
+dist/
+build/
+out/
+.next/
+.expo/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Database dumps & local SQLite/backups
+*.sql
+*.dump
+*.bak
+
+# Logs & OS files
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+{
+  "brand": "WEDORA",
+  "tagline": "Digital Wedding Invitation & Celebration Management Platform",
+  "surfaces": {
+    "publicSite": "Public Website",
+    "customerDashboard": "Customer Dashboard",
+    "invitationRenderer": "Public Invitation Renderer",
+    "adminConsole": "Admin Console"
+  }
+}

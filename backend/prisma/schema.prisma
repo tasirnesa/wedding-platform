@@ -1,0 +1,12 @@
+// Existing PostgreSQL database: wedding_platform
+// Phase 0 rule: Inspect existing schema first (`prisma db pull` in read-only mode)
+// before adding or modifying any models. Never run `migrate reset` or `db push`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

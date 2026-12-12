@@ -1,0 +1,10 @@
+{
+  "brand": "WEDORA ሞባይል",
+  "tagline": "የሰርግ፣ የእንግዳ እና የRSVP አጋዥ መተግበሪያ",
+  "modules": {
+    "weddings": "ሰርጎች እና ዝግጅቶች",
+    "guests": "እንግዶች እና ጥሪዎች",
+    "rsvpCheckin": "የቦታ ላይ RSVP መቆጣጠሪያ",
+    "payments": "ፓኬጆች እና ትዕዛዞች"
+  }
+}

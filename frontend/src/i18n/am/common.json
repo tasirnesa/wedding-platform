@@ -1,0 +1,10 @@
+{
+  "brand": "WEDORA",
+  "tagline": "ዲጂታል የሰርግ ጥሪ እና የበዓል አስተዳደር መድረክ",
+  "surfaces": {
+    "publicSite": "የህዝብ ድረ-ገጽ",
+    "customerDashboard": "የደንበኛ ዳሽቦርድ",
+    "invitationRenderer": "የጥሪ ካርድ ገጽ",
+    "adminConsole": "የአስተዳዳሪ ኮንሶል"
+  }
+}

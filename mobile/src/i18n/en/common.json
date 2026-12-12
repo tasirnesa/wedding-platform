@@ -1,0 +1,10 @@
+{
+  "brand": "WEDORA Mobile",
+  "tagline": "Wedding, Guest & RSVP Companion",
+  "modules": {
+    "weddings": "Weddings & Events",
+    "guests": "Guests & Invitations",
+    "rsvpCheckin": "Venue RSVP Check-in",
+    "payments": "Packages & Orders"
+  }
+}

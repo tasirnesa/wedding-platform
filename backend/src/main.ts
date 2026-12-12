@@ -3,10 +3,12 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
 import { AppEnv } from './config/env.config';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  configureApp(app);
   const config = app.get<ConfigService<AppEnv, true>>(ConfigService);
   await app.listen(config.get('PORT'));
 }

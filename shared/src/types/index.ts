@@ -1,3 +1,5 @@
+export * from './ceremony-invitation';
+
 export interface HealthStatusResponse {
   status: 'ok' | 'degraded';
   service: string;

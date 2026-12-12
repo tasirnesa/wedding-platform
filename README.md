@@ -45,7 +45,9 @@ If you install with `--ignore-scripts`, run `npm run build:shared` and `npm run 
 | `npm run dev:shared`   | Rebuilds `shared/` on change. Run it when you edit shared code. |
 | `npm run build`        | Builds `shared/`, then the backend, then the web app.           |
 | `npm run typecheck`    | Type-checks all four workspaces.                                |
+| `npm run lint`         | Lints the whole repository with ESLint.                         |
 | `npm run format`       | Formats the whole repository with Prettier.                     |
+| `npm run format:check` | Fails if any file is not formatted. Used by CI.                 |
 
 ## Workflow
 

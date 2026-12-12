@@ -1,7 +1,5 @@
 # Dependencies
 node_modules/
-.pnp
-.pnp.js
 
 # Environment & secrets (NEVER commit real credentials)
 .env
@@ -12,16 +10,19 @@ node_modules/
 dist/
 build/
 out/
-.next/
 .expo/
 .turbo/
 coverage/
 *.tsbuildinfo
 
-# Database dumps & local SQLite/backups
-*.sql
+# Database dumps & backups
+# SQL files are tracked on purpose: Prisma migrations live in *.sql files.
+# Only a dump sitting at the repository root is ignored.
+/*.sql
 *.dump
-*.bak
+*.backup
+*.sqlite
+*.sqlite3
 
 # Logs & OS files
 logs/

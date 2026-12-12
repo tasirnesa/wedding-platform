@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "WEDORA – Digital Wedding Invitation & Celebration Management Platform",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
   "workspaces": [
     "shared",
     "backend",

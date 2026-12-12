@@ -15,19 +15,27 @@
     "dev:mobile": "npm --workspace=mobile run start",
     "dev:shared": "npm --workspace=shared run dev",
     "build:shared": "npm --workspace=shared run build",
-    "postinstall": "npm run build:shared && npm run prisma:generate",
     "build:backend": "npm --workspace=backend run build",
     "build:frontend": "npm --workspace=frontend run build",
     "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
     "typecheck": "npm --workspaces --if-present run typecheck",
-    "lint": "npm --workspaces --if-present run lint",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm --workspaces --if-present run test",
     "prisma:pull": "prisma db pull --schema backend/prisma/schema.prisma",
-    "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma"
+    "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma",
+    "postinstall": "npm run build:shared && npm run prisma:generate"
   },
   "devDependencies": {
-    "prettier": "^3.10.2"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.75.0"
   }
 }

@@ -1,22 +1,36 @@
+import { z } from 'zod';
 import { PLATFORM_DEFAULTS } from '@wedora/shared';
 
-export interface AppEnvConfig {
-  nodeEnv: string;
-  port: number;
-  timezone: string;
-  currency: string;
-  databaseConfigured: boolean;
-}
+const TIME_ZONES = new Set(Intl.supportedValuesOf('timeZone'));
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_URL: z.string().min(1),
+  APP_TIMEZONE: z
+    .string()
+    .refine((value) => TIME_ZONES.has(value), {
+      message: `must be a valid IANA time zone, for example ${PLATFORM_DEFAULTS.TIMEZONE}`,
+    })
+    .default(PLATFORM_DEFAULTS.TIMEZONE),
+  DEFAULT_CURRENCY: z.string().min(3).max(3).default(PLATFORM_DEFAULTS.CURRENCY),
+});
+
+export type AppEnv = z.infer<typeof envSchema>;
 
 /**
- * Reads safe non-secret runtime defaults from environment variables.
+ * Validates the environment once, when the application starts.
+ * Read the result by injecting ConfigService<AppEnv, true>.
  */
-export function getAppEnvConfig(): AppEnvConfig {
-  return {
-    nodeEnv: process.env.NODE_ENV ?? 'development',
-    port: Number(process.env.PORT ?? 3000),
-    timezone: process.env.APP_TIMEZONE ?? PLATFORM_DEFAULTS.TIMEZONE,
-    currency: process.env.DEFAULT_CURRENCY ?? PLATFORM_DEFAULTS.CURRENCY,
-    databaseConfigured: Boolean(process.env.DATABASE_URL),
-  };
+export function validateEnv(env: Record<string, unknown>): AppEnv {
+  const result = envSchema.safeParse(env);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
+      .join('\n');
+    throw new Error(
+      `Invalid environment variables. Check the .env file at the project root (see .env.example).\n${problems}`,
+    );
+  }
+  return result.data;
 }

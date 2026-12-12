@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
+import { validateEnv } from './config/env.config';
 import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
@@ -8,6 +9,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['../.env', '.env'],
+      validate: validateEnv,
     }),
     PrismaModule,
   ],

@@ -1,13 +1,14 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { AppModule } from './app.module';
-import { getAppEnvConfig } from './config/env.config';
+import { AppEnv } from './config/env.config';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  const config = getAppEnvConfig();
-  await app.listen(config.port);
+  const config = app.get<ConfigService<AppEnv, true>>(ConfigService);
+  await app.listen(config.get('PORT'));
 }
 
 void bootstrap().catch((error: unknown) => {

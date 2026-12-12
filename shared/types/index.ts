@@ -3,4 +3,7 @@ export interface HealthStatusResponse {
   service: string;
   timezone: string;
   timestamp: string;
+  database: {
+    status: 'up' | 'down';
+  };
 }

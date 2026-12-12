@@ -20,7 +20,7 @@
     "typecheck": "npm --workspaces --if-present run typecheck",
     "lint": "npm --workspaces --if-present run lint",
     "test": "npm --workspaces --if-present run test",
-    "prisma:pull": "npm --workspace=backend run prisma:pull",
-    "prisma:generate": "npm --workspace=backend run prisma:generate"
+    "prisma:pull": "prisma db pull --schema backend/prisma/schema.prisma",
+    "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma"
   }
 }

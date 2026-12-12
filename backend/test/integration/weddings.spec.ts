@@ -108,6 +108,19 @@ describe('/api/weddings', () => {
       expect(weddings.create).not.toHaveBeenCalled();
     });
 
+    it('names the date field when the date looks right but is not on the calendar', async () => {
+      await request(app.getHttpServer())
+        .post('/api/weddings')
+        .send({ ...validInput, ceremonyDate: '2027-02-30' })
+        .expect(400)
+        .expect({
+          message: 'Validation failed',
+          errors: [{ path: 'ceremonyDate', message: 'Enter a real calendar date' }],
+        });
+
+      expect(weddings.create).not.toHaveBeenCalled();
+    });
+
     it('rejects an empty body', async () => {
       await request(app.getHttpServer()).post('/api/weddings').send({}).expect(400);
 

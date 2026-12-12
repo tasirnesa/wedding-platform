@@ -42,11 +42,11 @@ If you install with `--ignore-scripts`, run `npm run build:shared` and `npm run 
 | `npm run dev:backend`   | Runs the NestJS API and restarts it when backend code changes.              |
 | `npm run dev:frontend`  | Runs the web app with hot reload.                                           |
 | `npm run dev:mobile`    | Runs the Expo app.                                                          |
-| `npm run dev:shared`    | Rebuilds `shared/` on change. Run it when you edit shared code.             |
+| `npm run dev:shared`    | Rebuilds `shared/` on change. Run it while the dev servers are open.        |
 | `npm run build`         | Builds `shared/`, then the backend, then the web app.                       |
-| `npm test`              | Runs the backend (Jest) and web (Vitest) test suites.                       |
+| `npm test`              | Builds `shared/`, then runs the backend (Jest) and web (Vitest) suites.     |
 | `npm run mobile:bundle` | Bundles the mobile app with Metro, proving it resolves inside the monorepo. |
-| `npm run typecheck`     | Type-checks all four workspaces.                                            |
+| `npm run typecheck`     | Builds `shared/`, then type-checks all four workspaces.                     |
 | `npm run lint`          | Lints the whole repository with ESLint.                                     |
 | `npm run lint:fix`      | Lints and repairs what can be repaired automatically.                       |
 | `npm run format`        | Formats the whole repository with Prettier.                                 |

@@ -17,6 +17,7 @@ Initial market: Ethiopia (`ETB`, `Africa/Addis_Ababa`, Amharic & English).
 ## Workflow
 
 Follow the **WEDORA Step-by-Step AI Development Prompt Playbook**:
+
 1. Place the approved WEDORA SRS in `docs/srs/`.
 2. Copy `.env.example` to `.env` with your local `wedding_platform` PostgreSQL connection string.
 3. Run **Phase 0 (Read-Only Discovery)** to inspect `wedding_platform` and populate `docs/discovery/`.

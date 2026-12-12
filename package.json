@@ -19,8 +19,13 @@
     "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
     "typecheck": "npm --workspaces --if-present run typecheck",
     "lint": "npm --workspaces --if-present run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "npm --workspaces --if-present run test",
     "prisma:pull": "prisma db pull --schema backend/prisma/schema.prisma",
     "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
   }
 }

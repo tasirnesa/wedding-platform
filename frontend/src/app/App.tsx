@@ -10,13 +10,17 @@ export function App() {
   const t = dictionaries[locale];
 
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', maxWidth: 840, margin: '3rem auto', padding: '0 1.5rem' }}>
+    <main
+      style={{
+        fontFamily: 'system-ui, sans-serif',
+        maxWidth: 840,
+        margin: '3rem auto',
+        padding: '0 1.5rem',
+      }}
+    >
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1>{t.brand}</h1>
-        <button
-          type="button"
-          onClick={() => setLocale((prev) => (prev === 'en' ? 'am' : 'en'))}
-        >
+        <button type="button" onClick={() => setLocale((prev) => (prev === 'en' ? 'am' : 'en'))}>
           {locale === 'en' ? 'አማርኛ' : 'English'}
         </button>
       </header>

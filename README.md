@@ -11,7 +11,7 @@ Initial market: Ethiopia (`ETB`, `Africa/Addis_Ababa`, Amharic & English).
   - `invitation-renderer/` (public wedding invitation pages & guest RSVP)
   - `admin-console/` (operations, templates, packages, payment reconciliation, audit)
 - `mobile/` — Mobile application for couple/organizer workflows (weddings, guest management, sharing invitation links, venue RSVP check-in).
-- `shared/` — Shared types, enums, validation schemas, and constants across backend, frontend, and mobile.
+- `shared/` — Types, constants and validation schemas used by all three apps. It is compiled twice: CommonJS for the backend and ES modules for the web and mobile bundlers.
 - `docs/` — SRS (`srs/`), Phase 0 discovery reports (`discovery/`), and Phase 1 architecture docs (`architecture/`).
 
 ## Getting Started
@@ -37,17 +37,45 @@ If you install with `--ignore-scripts`, run `npm run build:shared` and `npm run 
 
 ### Commands
 
-| Command                | What it does                                                    |
-| ---------------------- | --------------------------------------------------------------- |
-| `npm run dev:backend`  | Runs the NestJS API and restarts it when backend code changes.  |
-| `npm run dev:frontend` | Runs the web app with hot reload.                               |
-| `npm run dev:mobile`   | Runs the Expo app.                                              |
-| `npm run dev:shared`   | Rebuilds `shared/` on change. Run it when you edit shared code. |
-| `npm run build`        | Builds `shared/`, then the backend, then the web app.           |
-| `npm run typecheck`    | Type-checks all four workspaces.                                |
-| `npm run lint`         | Lints the whole repository with ESLint.                         |
-| `npm run format`       | Formats the whole repository with Prettier.                     |
-| `npm run format:check` | Fails if any file is not formatted. Used by CI.                 |
+| Command                 | What it does                                                                |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `npm run dev:backend`   | Runs the NestJS API and restarts it when backend code changes.              |
+| `npm run dev:frontend`  | Runs the web app with hot reload.                                           |
+| `npm run dev:mobile`    | Runs the Expo app.                                                          |
+| `npm run dev:shared`    | Rebuilds `shared/` on change. Run it when you edit shared code.             |
+| `npm run build`         | Builds `shared/`, then the backend, then the web app.                       |
+| `npm test`              | Runs the backend (Jest) and web (Vitest) test suites.                       |
+| `npm run mobile:bundle` | Bundles the mobile app with Metro, proving it resolves inside the monorepo. |
+| `npm run typecheck`     | Type-checks all four workspaces.                                            |
+| `npm run lint`          | Lints the whole repository with ESLint.                                     |
+| `npm run lint:fix`      | Lints and repairs what can be repaired automatically.                       |
+| `npm run format`        | Formats the whole repository with Prettier.                                 |
+| `npm run format:check`  | Fails if any file is not formatted. Used by CI.                             |
+
+## Conventions
+
+**Backend modules.** Each domain lives in `backend/src/modules/<name>/` with
+`<name>.module.ts`, `<name>.controller.ts` and `<name>.service.ts`. Controllers stay thin: they
+validate input and delegate to the service, and only services talk to the database through
+`PrismaService`. Code shared across modules goes in `backend/src/common/`, and adapters for outside
+providers go in `backend/src/integrations/`.
+
+**Configuration.** Environment variables are validated once, in `backend/src/config/env.config.ts`.
+Inject `ConfigService<AppEnv, true>` and read values with `config.get('NAME')`. Do not read
+`process.env` elsewhere.
+
+**Validation.** Request bodies are validated with Zod schemas from `shared/src/validation/`, so the
+web form and the API enforce the same rules.
+
+**Web app.** A page belongs to one of the four surfaces in `frontend/src/surfaces/`. Code used by
+more than one surface goes in `frontend/src/components/` or `frontend/src/lib/`. User-facing strings
+live in `frontend/src/i18n/` in both `en` and `am`.
+
+**Tests.** Backend specs live in `backend/test/` (`unit/`, `integration/`, `security/`) and mirror
+the `src/` layout. Web specs sit next to the file they test, named `*.test.tsx`.
+
+**One React version.** Expo SDK 52 pins React 18.3.1, so the web app uses the same version. Do not
+change React in one workspace alone: move both together when Expo is upgraded to a React 19 SDK.
 
 ## Workflow
 

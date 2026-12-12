@@ -3,16 +3,10 @@
   "compilerOptions": {
     "module": "CommonJS",
     "moduleResolution": "Node",
-    "rootDir": ".",
-    "outDir": "dist",
+    "rootDir": "src",
+    "outDir": "dist/cjs",
     "declaration": true,
-    "composite": true
+    "sourceMap": true
   },
-  "include": [
-    "src/**/*.ts",
-    "constants/**/*.ts",
-    "enums/**/*.ts",
-    "types/**/*.ts",
-    "validation/**/*.ts"
-  ]
+  "include": ["src/**/*.ts"]
 }

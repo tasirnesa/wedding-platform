@@ -1,0 +1,107 @@
+/* Content that is shorter than the screen sits in the middle of it; longer content scrolls as usual. */
+.invitation-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 3rem 1.25rem;
+}
+
+/* Two thin frames, a simple ornament that suits both scripts. */
+.invitation {
+  width: 100%;
+  max-width: 34rem;
+  padding: 3rem 2rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  outline: 1px solid var(--color-accent);
+  outline-offset: 6px;
+  background: var(--color-card);
+  text-align: center;
+}
+
+.invitation__brand {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+}
+
+.invitation__couple {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 2rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.invitation__ampersand {
+  color: var(--color-accent);
+  font-size: 0.6em;
+  font-style: italic;
+}
+
+.invitation__line {
+  max-width: 24rem;
+  margin: 0 auto;
+  color: var(--color-muted);
+  font-size: 1.125rem;
+}
+
+.invitation__details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin: 2.5rem 0 0;
+}
+
+.invitation__detail dt {
+  margin-bottom: 0.25rem;
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Wide letter spacing is hard to read in Ethiopic script. */
+.invitation[lang='am'] .invitation__detail dt {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.invitation__detail dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.invitation__message {
+  max-width: 26rem;
+  margin: 2.5rem auto 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+.invitation-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 30rem;
+  text-align: center;
+}
+
+.invitation-state__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+}

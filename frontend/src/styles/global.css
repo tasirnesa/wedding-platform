@@ -1,0 +1,75 @@
+:root {
+  --color-ink: #241d19;
+  --color-muted: #6d635b;
+  --color-paper: #fbf8f3;
+  --color-card: #ffffff;
+  --color-line: #e4dbd0;
+  --color-accent: #8a5a3b;
+  --color-on-accent: #ffffff;
+  --color-error: #a3312a;
+  --color-success-bg: #f0f6ec;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Ethiopic', sans-serif;
+  --font-display: Georgia, 'Times New Roman', 'Noto Serif Ethiopic', serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 4rem;
+}
+
+.card {
+  padding: 1.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.link-button {
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

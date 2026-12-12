@@ -1,10 +1,44 @@
 {
   "brand": "WEDORA",
   "tagline": "ዲጂታል የሰርግ ጥሪ እና የበዓል አስተዳደር መድረክ",
-  "surfaces": {
-    "publicSite": "የህዝብ ድረ-ገጽ",
-    "customerDashboard": "የደንበኛ ዳሽቦርድ",
-    "invitationRenderer": "የጥሪ ካርድ ገጽ",
-    "adminConsole": "የአስተዳዳሪ ኮንሶል"
+  "home": {
+    "createInvitation": "ጥሪዎን ይፍጠሩ"
+  },
+  "create": {
+    "title": "የሥርዓት ጥሪዎን ይፍጠሩ",
+    "subtitle": "ዝርዝሮቹን ይሙሉ፣ ከዚያም አገናኙን ለእንግዶችዎ ይጋሩ።",
+    "language": "የጥሪው ቋንቋ",
+    "languageEnglish": "English",
+    "languageAmharic": "አማርኛ",
+    "groomName": "የሙሽራው ስም",
+    "brideName": "የሙሽራዋ ስም",
+    "ceremonyDate": "የሥርዓቱ ቀን",
+    "ceremonyTime": "የሥርዓቱ ሰዓት",
+    "venueName": "የሥርዓቱ ቦታ",
+    "venueAddress": "አድራሻ (አማራጭ)",
+    "message": "የግል መልእክት (አማራጭ)",
+    "submit": "ጥሪ ይፍጠሩ",
+    "required": "ይህ መስክ ግዴታ ነው።",
+    "tooLong": "ይህ በጣም ረጅም ነው።",
+    "invalidDate": "እውነተኛ ቀን ያስገቡ።",
+    "invalidTime": "ሰዓት ያስገቡ።",
+    "created": "ጥሪዎ በመስመር ላይ ነው",
+    "createdHelp": "ይህን አገናኝ ለእንግዶችዎ ይጋሩ።",
+    "copyLink": "አገናኝ ይቅድቱ",
+    "copied": "ተቀድቷል",
+    "openInvitation": "ጥሪውን ይክፈቱ",
+    "yourInvitations": "የእርስዎ ጥሪዎች",
+    "yourInvitationsEmpty": "የሚፈጥሩት ጥሪዎች እዚህ ይዘረዘራሉ።",
+    "listFailed": "ጥሪዎችዎን ማውጣት አልተቻለም።",
+    "createFailed": "ጥሪዎን መፍጠር አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+  },
+  "invitation": {
+    "inviteLine": "ከቤተሰቦቻቸው ጋር፣ ወደ ሰርጋቸው ሥርዓት እንኳን ደህና መጡ ይላሉ።",
+    "ceremony": "ሥርዓቱ",
+    "venue": "ቦታ",
+    "loading": "ጥሪው በመጫን ላይ…",
+    "notFound": "ይህ ጥሪ የለም ወይም ከመስመር ላይ ተወግዷል።",
+    "loadFailed": "ይህን ጥሪ ማውጣት አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።",
+    "tryAgain": "እንደገና ይሞክሩ"
   }
 }

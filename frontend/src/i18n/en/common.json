@@ -1,10 +1,44 @@
 {
   "brand": "WEDORA",
   "tagline": "Digital Wedding Invitation & Celebration Management Platform",
-  "surfaces": {
-    "publicSite": "Public Website",
-    "customerDashboard": "Customer Dashboard",
-    "invitationRenderer": "Public Invitation Renderer",
-    "adminConsole": "Admin Console"
+  "home": {
+    "createInvitation": "Create your invitation"
+  },
+  "create": {
+    "title": "Create your ceremony invitation",
+    "subtitle": "Fill in the details, then share the link with your guests.",
+    "language": "Language of the invitation",
+    "languageEnglish": "English",
+    "languageAmharic": "አማርኛ",
+    "groomName": "Groom's name",
+    "brideName": "Bride's name",
+    "ceremonyDate": "Ceremony date",
+    "ceremonyTime": "Ceremony time",
+    "venueName": "Venue",
+    "venueAddress": "Address (optional)",
+    "message": "Personal message (optional)",
+    "submit": "Create invitation",
+    "required": "This field is required.",
+    "tooLong": "This is too long.",
+    "invalidDate": "Enter a real date.",
+    "invalidTime": "Enter a time.",
+    "created": "Your invitation is live",
+    "createdHelp": "Share this link with your guests.",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "openInvitation": "Open invitation",
+    "yourInvitations": "Your invitations",
+    "yourInvitationsEmpty": "Invitations you create will be listed here.",
+    "listFailed": "We could not load your invitations.",
+    "createFailed": "We could not create your invitation. Please try again."
+  },
+  "invitation": {
+    "inviteLine": "together with their families, invite you to celebrate their wedding ceremony",
+    "ceremony": "Ceremony",
+    "venue": "Venue",
+    "loading": "Loading the invitation…",
+    "notFound": "This invitation does not exist or is no longer published.",
+    "loadFailed": "We could not load this invitation. Please try again later.",
+    "tryAgain": "Try again"
   }
 }

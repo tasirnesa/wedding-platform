@@ -1,6 +1,16 @@
 // Existing PostgreSQL database: wedding_platform
-// Phase 0 rule: Inspect existing schema first (`prisma db pull` in read-only mode)
-// before adding or modifying any models. Never run `migrate reset` or `db push`.
+//
+// The database is the source of truth. These models were read from it with `npm run prisma:pull`;
+// do not edit them by hand. After the database changes, run that command again.
+//
+// This database was not created with Prisma Migrate and keeps no migration history. Never run
+// `prisma migrate dev`, `prisma migrate reset` or `prisma db push` against it: the first two can
+// offer to drop every table to create a history, and the last reshapes the database to match this
+// file with no review. Change the database with reviewed SQL instead, then re-introspect.
+//
+// The database also has CHECK constraints (allowed statuses, a user needing an email or a phone,
+// an event ending no earlier than it starts) that Prisma does not model and therefore cannot
+// enforce. Code that writes to the database must only supply values the database accepts.
 
 generator client {
   provider = "prisma-client-js"
@@ -9,4 +19,684 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model audit_logs {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String?        @db.Uuid
+  organization_id String?        @db.Uuid
+  wedding_id      String?        @db.Uuid
+  action          String         @db.VarChar(80)
+  entity_type     String         @db.VarChar(80)
+  entity_id       String?        @db.Uuid
+  old_values      Json?
+  new_values      Json?
+  ip_address      String?        @db.Inet
+  created_at      DateTime       @default(now()) @db.Timestamptz(6)
+  organizations   organizations? @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           users?         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  weddings        weddings?      @relation(fields: [wedding_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([entity_type, entity_id], map: "idx_audit_entity")
+  @@index([organization_id, created_at(sort: Desc)], map: "idx_audit_org")
+}
+
+model custom_domains {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id          String   @db.Uuid
+  domain_name         String   @unique @db.VarChar(253)
+  verification_status String   @default("pending") @db.VarChar(30)
+  ssl_status          String   @default("pending") @db.VarChar(30)
+  created_at          DateTime @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime @default(now()) @db.Timestamptz(6)
+  weddings            weddings @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model design_assets {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id    String         @db.Uuid
+  folder_id     String?        @db.Uuid
+  file_name     String         @db.VarChar(255)
+  file_url      String
+  file_type     String         @db.VarChar(100)
+  file_size     BigInt
+  width         Int?
+  height        Int?
+  uploaded_by   String?        @db.Uuid
+  created_at    DateTime       @default(now()) @db.Timestamptz(6)
+  deleted_at    DateTime?      @db.Timestamptz(6)
+  media_folders media_folders? @relation(fields: [folder_id], references: [id], onUpdate: NoAction)
+  users         users?         @relation(fields: [uploaded_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  weddings      weddings       @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model discount_codes {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code            String    @unique @db.VarChar(50)
+  discount_type   String    @db.VarChar(10)
+  discount_value  Decimal   @db.Decimal(12, 2)
+  max_redemptions Int?
+  redeemed_count  Int       @default(0)
+  valid_from      DateTime? @db.Timestamptz(6)
+  valid_until     DateTime? @db.Timestamptz(6)
+  is_active       Boolean   @default(true)
+  created_at      DateTime  @default(now()) @db.Timestamptz(6)
+  orders          orders[]
+}
+
+model guest_groups {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id  String   @db.Uuid
+  name        String   @db.VarChar(100)
+  description String?
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  weddings    weddings @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  guests      guests[]
+
+  @@unique([wedding_id, name])
+}
+
+model guests {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id           String                 @db.Uuid
+  group_id             String?                @db.Uuid
+  full_name            String                 @db.VarChar(150)
+  phone                String?                @db.VarChar(20)
+  email                String?                @db.Citext
+  guest_category       String?                @db.VarChar(50)
+  notes                String?
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime?              @db.Timestamptz(6)
+  guest_groups         guest_groups?          @relation(fields: [group_id], references: [id], onUpdate: NoAction)
+  weddings             weddings               @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  invitations          invitations[]
+  wedding_event_guests wedding_event_guests[]
+}
+
+model invitation_deliveries {
+  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitation_id      String      @db.Uuid
+  channel            String      @db.VarChar(20)
+  provider           String?     @db.VarChar(50)
+  provider_reference String?     @db.VarChar(150)
+  status             String      @default("queued") @db.VarChar(30)
+  error_message      String?
+  attempted_at       DateTime    @default(now()) @db.Timestamptz(6)
+  invitations        invitations @relation(fields: [invitation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model invitation_pages {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id          String                @db.Uuid
+  template_version_id String                @db.Uuid
+  title               String?               @db.VarChar(200)
+  content             Json                  @default("{}")
+  custom_css_tokens   Json                  @default("{}")
+  status              String                @default("draft") @db.VarChar(30)
+  published_at        DateTime?             @db.Timestamptz(6)
+  created_at          DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime              @default(now()) @db.Timestamptz(6)
+  deleted_at          DateTime?             @db.Timestamptz(6)
+  template_versions   template_versions     @relation(fields: [template_version_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  weddings            weddings              @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  invitation_sections invitation_sections[]
+
+  @@index([wedding_id], map: "idx_pages_wedding")
+}
+
+model invitation_sections {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitation_page_id String           @db.Uuid
+  section_type       String           @db.VarChar(50)
+  content            Json             @default("{}")
+  sort_order         Int              @default(0)
+  is_visible         Boolean          @default(true)
+  created_at         DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime         @default(now()) @db.Timestamptz(6)
+  invitation_pages   invitation_pages @relation(fields: [invitation_page_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model invitations {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id            String                  @db.Uuid
+  guest_id              String                  @db.Uuid
+  invitation_code       String                  @unique @db.VarChar(40)
+  delivery_channel      String?                 @db.VarChar(20)
+  sent_at               DateTime?               @db.Timestamptz(6)
+  delivery_status       String                  @default("pending") @db.VarChar(30)
+  max_party_size        Int                     @default(1)
+  status                String                  @default("active") @db.VarChar(30)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  invitation_deliveries invitation_deliveries[]
+  guests                guests                  @relation(fields: [guest_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  weddings              weddings                @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  rsvp_responses        rsvp_responses[]
+
+  @@unique([guest_id, wedding_id])
+  @@index([wedding_id], map: "idx_invitations_wedding")
+}
+
+model media_folders {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id          String          @db.Uuid
+  parent_id           String?         @db.Uuid
+  name                String          @db.VarChar(150)
+  created_at          DateTime        @default(now()) @db.Timestamptz(6)
+  design_assets       design_assets[]
+  media_folders       media_folders?  @relation("media_foldersTomedia_folders", fields: [parent_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  other_media_folders media_folders[] @relation("media_foldersTomedia_folders")
+  weddings            weddings        @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model notification_logs {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notification_id    String        @db.Uuid
+  provider           String?       @db.VarChar(50)
+  provider_reference String?       @db.VarChar(150)
+  recipient          String        @db.VarChar(255)
+  delivery_status    String        @db.VarChar(30)
+  error_message      String?
+  created_at         DateTime      @default(now()) @db.Timestamptz(6)
+  notifications      notifications @relation(fields: [notification_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model notifications {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           String?             @db.Uuid
+  wedding_id        String?             @db.Uuid
+  notification_type String              @db.VarChar(50)
+  title             String?             @db.VarChar(200)
+  message           String
+  channel           String              @db.VarChar(20)
+  status            String              @default("pending") @db.VarChar(30)
+  scheduled_at      DateTime?           @db.Timestamptz(6)
+  sent_at           DateTime?           @db.Timestamptz(6)
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  notification_logs notification_logs[]
+  users             users?              @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  weddings          weddings?           @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id             String                 @db.Uuid
+  package_id           String                 @db.Uuid
+  wedding_id           String?                @db.Uuid
+  quantity             Int                    @default(1)
+  unit_price           Decimal                @db.Decimal(12, 2)
+  total_price          Decimal                @db.Decimal(12, 2)
+  orders               orders                 @relation(fields: [order_id], references: [id], onUpdate: NoAction)
+  packages             packages               @relation(fields: [package_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  weddings             weddings?              @relation(fields: [wedding_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  package_entitlements package_entitlements[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id  String          @db.Uuid
+  order_number     String          @unique @db.VarChar(40)
+  discount_code_id String?         @db.Uuid
+  subtotal         Decimal         @db.Decimal(12, 2)
+  discount_amount  Decimal         @default(0) @db.Decimal(12, 2)
+  total_amount     Decimal         @db.Decimal(12, 2)
+  currency         String          @default("ETB") @db.Char(3)
+  status           String          @default("pending") @db.VarChar(30)
+  ordered_at       DateTime        @default(now()) @db.Timestamptz(6)
+  created_at       DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime        @default(now()) @db.Timestamptz(6)
+  order_items      order_items[]
+  discount_codes   discount_codes? @relation(fields: [discount_code_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  organizations    organizations   @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payments         payments[]
+
+  @@index([organization_id], map: "idx_orders_org")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model organization_members {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String        @db.Uuid
+  user_id         String        @db.Uuid
+  role            String        @default("member") @db.VarChar(30)
+  status          String        @default("active") @db.VarChar(30)
+  joined_at       DateTime      @default(now()) @db.Timestamptz(6)
+  organizations   organizations @relation(fields: [organization_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users           users         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([organization_id, user_id])
+  @@index([user_id], map: "idx_org_members_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model organizations {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String                 @db.VarChar(150)
+  slug                 String                 @unique @db.VarChar(100)
+  owner_user_id        String                 @db.Uuid
+  organization_type    String                 @default("individual") @db.VarChar(30)
+  status               String                 @default("active") @db.VarChar(30)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime?              @db.Timestamptz(6)
+  audit_logs           audit_logs[]
+  orders               orders[]
+  organization_members organization_members[]
+  users                users                  @relation(fields: [owner_user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  subscriptions        subscriptions[]
+  support_tickets      support_tickets[]
+  weddings             weddings[]
+}
+
+model package_entitlements {
+  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id           String       @db.Uuid
+  package_id           String       @db.Uuid
+  feature_code         String       @db.VarChar(80)
+  enabled              Boolean      @default(true)
+  limit_value          Int?
+  valid_from           DateTime     @default(now()) @db.Timestamptz(6)
+  valid_until          DateTime?    @db.Timestamptz(6)
+  source_order_item_id String?      @db.Uuid
+  packages             packages     @relation(fields: [package_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  order_items          order_items? @relation(fields: [source_order_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  weddings             weddings     @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([wedding_id, feature_code])
+  @@index([wedding_id], map: "idx_entitlements_wedding")
+}
+
+model package_features {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  package_id    String   @db.Uuid
+  feature_code  String   @db.VarChar(80)
+  feature_name  String   @db.VarChar(150)
+  feature_limit Int?
+  enabled       Boolean  @default(true)
+  packages      packages @relation(fields: [package_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([package_id, feature_code])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model packages {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String                 @unique @db.VarChar(100)
+  description          String?
+  price                Decimal                @db.Decimal(12, 2)
+  currency             String                 @default("ETB") @db.Char(3)
+  duration_days        Int?
+  is_active            Boolean                @default(true)
+  display_order        Int                    @default(0)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  order_items          order_items[]
+  package_entitlements package_entitlements[]
+  package_features     package_features[]
+  subscriptions        subscriptions[]
+}
+
+model password_reset_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model payment_transactions {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  payment_id        String    @db.Uuid
+  provider_event_id String    @unique @db.VarChar(150)
+  event_type        String    @db.VarChar(80)
+  payload           Json
+  processed_at      DateTime? @db.Timestamptz(6)
+  created_at        DateTime  @default(now()) @db.Timestamptz(6)
+  payments          payments  @relation(fields: [payment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payments {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id              String                 @db.Uuid
+  provider              String                 @db.VarChar(50)
+  provider_reference    String                 @db.VarChar(150)
+  transaction_reference String?                @db.VarChar(150)
+  amount                Decimal                @db.Decimal(12, 2)
+  currency              String                 @db.Char(3)
+  status                String                 @default("pending") @db.VarChar(30)
+  paid_at               DateTime?              @db.Timestamptz(6)
+  verified_at           DateTime?              @db.Timestamptz(6)
+  created_at            DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime               @default(now()) @db.Timestamptz(6)
+  payment_transactions  payment_transactions[]
+  orders                orders                 @relation(fields: [order_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refunds               refunds[]
+
+  @@unique([provider, provider_reference])
+  @@unique([provider, transaction_reference])
+  @@index([order_id], map: "idx_payments_order")
+}
+
+model permissions {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String             @unique @db.VarChar(100)
+  description      String?
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+}
+
+model platform_settings {
+  key        String   @id @db.VarChar(100)
+  value      Json
+  updated_by String?  @db.Uuid
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users?   @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model refresh_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique
+  expires_at DateTime  @db.Timestamptz(6)
+  revoked_at DateTime? @db.Timestamptz(6)
+  user_agent String?
+  ip_address String?   @db.Inet
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model refunds {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  payment_id         String    @db.Uuid
+  amount             Decimal   @db.Decimal(12, 2)
+  currency           String    @db.Char(3)
+  reason             String?
+  status             String    @default("pending") @db.VarChar(30)
+  provider_reference String?   @unique @db.VarChar(150)
+  requested_by       String?   @db.Uuid
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  processed_at       DateTime? @db.Timestamptz(6)
+  payments           payments  @relation(fields: [payment_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users              users?    @relation(fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model role_permissions {
+  role_id       String      @db.Uuid
+  permission_id String      @db.Uuid
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([role_id, permission_id])
+}
+
+model roles {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String             @unique @db.VarChar(50)
+  name             String             @db.VarChar(100)
+  description      String?
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+  user_roles       user_roles[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model rsvp_responses {
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitation_id     String          @db.Uuid
+  event_id          String?         @db.Uuid
+  attendance_status String          @db.VarChar(20)
+  party_size        Int             @default(1)
+  guest_message     String?
+  responded_at      DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime        @default(now()) @db.Timestamptz(6)
+  wedding_events    wedding_events? @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  invitations       invitations     @relation(fields: [invitation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([invitation_id], map: "idx_rsvp_invitation")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model subscriptions {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String        @db.Uuid
+  package_id      String        @db.Uuid
+  start_date      DateTime      @db.Date
+  end_date        DateTime?     @db.Date
+  status          String        @default("active") @db.VarChar(30)
+  auto_renew      Boolean       @default(false)
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
+  organizations   organizations @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  packages        packages      @relation(fields: [package_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model support_tickets {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id String?        @db.Uuid
+  wedding_id      String?        @db.Uuid
+  user_id         String?        @db.Uuid
+  subject         String         @db.VarChar(200)
+  message         String
+  priority        String         @default("normal") @db.VarChar(20)
+  status          String         @default("open") @db.VarChar(30)
+  created_at      DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime       @default(now()) @db.Timestamptz(6)
+  resolved_at     DateTime?      @db.Timestamptz(6)
+  organizations   organizations? @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users           users?         @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  weddings        weddings?      @relation(fields: [wedding_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model template_categories {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String      @db.VarChar(100)
+  slug        String      @unique @db.VarChar(100)
+  description String?
+  image_url   String?
+  status      String      @default("active") @db.VarChar(30)
+  sort_order  Int         @default(0)
+  created_at  DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime    @default(now()) @db.Timestamptz(6)
+  templates   templates[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model template_versions {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  template_id      String             @db.Uuid
+  version_number   Int
+  configuration    Json
+  published_at     DateTime?          @db.Timestamptz(6)
+  created_by       String?            @db.Uuid
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  invitation_pages invitation_pages[]
+  users            users?             @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  templates        templates          @relation(fields: [template_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([template_id, version_number])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model templates {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  category_id         String              @db.Uuid
+  name                String              @db.VarChar(150)
+  slug                String              @unique @db.VarChar(150)
+  description         String?
+  thumbnail_url       String?
+  preview_url         String?
+  price_type          String              @default("free") @db.VarChar(20)
+  status              String              @default("draft") @db.VarChar(30)
+  is_featured         Boolean             @default(false)
+  created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime            @default(now()) @db.Timestamptz(6)
+  deleted_at          DateTime?           @db.Timestamptz(6)
+  template_versions   template_versions[]
+  template_categories template_categories @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model user_roles {
+  user_id String @db.Uuid
+  role_id String @db.Uuid
+  roles   roles  @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users   users  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, role_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  full_name             String                  @db.VarChar(150)
+  email                 String?                 @unique @db.Citext
+  phone                 String?                 @unique @db.VarChar(20)
+  password_hash         String?
+  status                String                  @default("active") @db.VarChar(30)
+  email_verified_at     DateTime?               @db.Timestamptz(6)
+  phone_verified_at     DateTime?               @db.Timestamptz(6)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  deleted_at            DateTime?               @db.Timestamptz(6)
+  audit_logs            audit_logs[]
+  design_assets         design_assets[]
+  notifications         notifications[]
+  organization_members  organization_members[]
+  organizations         organizations[]
+  password_reset_tokens password_reset_tokens[]
+  platform_settings     platform_settings[]
+  refresh_tokens        refresh_tokens[]
+  refunds               refunds[]
+  support_tickets       support_tickets[]
+  template_versions     template_versions[]
+  user_roles            user_roles[]
+  verification_codes    verification_codes[]
+  wedding_members       wedding_members[]
+  weddings              weddings[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model verification_codes {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String    @db.Uuid
+  channel     String    @db.VarChar(10)
+  code_hash   String
+  expires_at  DateTime  @db.Timestamptz(6)
+  consumed_at DateTime? @db.Timestamptz(6)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  users       users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model webhook_events {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider     String    @db.VarChar(50)
+  event_id     String    @db.VarChar(150)
+  payload      Json
+  received_at  DateTime  @default(now()) @db.Timestamptz(6)
+  processed_at DateTime? @db.Timestamptz(6)
+
+  @@unique([provider, event_id])
+}
+
+model wedding_event_guests {
+  event_id       String         @db.Uuid
+  guest_id       String         @db.Uuid
+  wedding_events wedding_events @relation(fields: [event_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  guests         guests         @relation(fields: [guest_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([event_id, guest_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model wedding_events {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id           String                 @db.Uuid
+  event_name           String                 @db.VarChar(150)
+  event_type           String                 @db.VarChar(50)
+  start_at             DateTime               @db.Timestamptz(6)
+  end_at               DateTime?              @db.Timestamptz(6)
+  calendar_input       String?                @db.VarChar(50)
+  venue_name           String?                @db.VarChar(200)
+  address              String?
+  latitude             Decimal?               @db.Decimal(9, 6)
+  longitude            Decimal?               @db.Decimal(9, 6)
+  maps_url             String?
+  dress_code           String?                @db.VarChar(150)
+  description          String?
+  is_public            Boolean                @default(true)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime?              @db.Timestamptz(6)
+  rsvp_responses       rsvp_responses[]
+  wedding_event_guests wedding_event_guests[]
+  weddings             weddings               @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([wedding_id], map: "idx_events_wedding")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model wedding_members {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  wedding_id  String   @db.Uuid
+  user_id     String   @db.Uuid
+  role        String   @default("editor") @db.VarChar(30)
+  permissions Json     @default("{}")
+  status      String   @default("active") @db.VarChar(30)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  users       users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  weddings    weddings @relation(fields: [wedding_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([wedding_id, user_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model weddings {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organization_id      String                 @db.Uuid
+  slug                 String                 @db.VarChar(120)
+  title                String                 @db.VarChar(200)
+  bride_name           String?                @db.VarChar(150)
+  groom_name           String?                @db.VarChar(150)
+  description          String?
+  wedding_date         DateTime?              @db.Date
+  calendar_type        String                 @default("gregorian") @db.VarChar(20)
+  calendar_input       String?                @db.VarChar(50)
+  timezone             String                 @default("Africa/Addis_Ababa") @db.VarChar(50)
+  primary_language     String                 @default("en") @db.VarChar(10)
+  status               String                 @default("draft") @db.VarChar(30)
+  published_at         DateTime?              @db.Timestamptz(6)
+  expires_at           DateTime?              @db.Timestamptz(6)
+  created_by           String?                @db.Uuid
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  deleted_at           DateTime?              @db.Timestamptz(6)
+  audit_logs           audit_logs[]
+  custom_domains       custom_domains[]
+  design_assets        design_assets[]
+  guest_groups         guest_groups[]
+  guests               guests[]
+  invitation_pages     invitation_pages[]
+  invitations          invitations[]
+  media_folders        media_folders[]
+  notifications        notifications[]
+  order_items          order_items[]
+  package_entitlements package_entitlements[]
+  support_tickets      support_tickets[]
+  wedding_events       wedding_events[]
+  wedding_members      wedding_members[]
+  users                users?                 @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  organizations        organizations          @relation(fields: [organization_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organization_id, slug])
 }

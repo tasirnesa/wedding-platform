@@ -67,6 +67,14 @@ Inject `ConfigService<AppEnv, true>` and read values with `config.get('NAME')`. 
 **Validation.** Request bodies are validated with Zod schemas from `shared/src/validation/`, so the
 web form and the API enforce the same rules.
 
+**Uploaded photos.** A photo the couple adds is checked by what the file contains, saved on the
+server's disk under a name the server generates, and recorded in the existing `design_assets`
+table. The API then serves it from `/media/…`. The folder is named by `UPLOAD_DIR`
+(`backend/uploads/` by default) and is never committed. Only
+`backend/src/modules/media/photo-storage.service.ts` knows where the bytes go, so moving photos
+to cloud storage before launch is a change in one place. Photos are stored as uploaded: they are
+not resized, and the location and camera details inside the file stay in it.
+
 **Web app.** A page belongs to one of the four surfaces in `frontend/src/surfaces/`. Code used by
 more than one surface goes in `frontend/src/components/` or `frontend/src/lib/`. User-facing strings
 live in `frontend/src/i18n/` in both `en` and `am`.

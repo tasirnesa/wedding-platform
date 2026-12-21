@@ -1,10 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import type { CeremonyInvitation } from '@wedora/shared';
+import {
+  findMusicPreset,
+  presetLabel,
+  resolveInvitationPalette,
+  type CeremonyGuestMessage,
+  type CeremonyInvitation,
+  type CeremonyRsvpInput,
+  type CeremonyRsvpReceipt,
+} from '@wedora/shared';
 import { dictionaryFor, useLocale } from '../../i18n/locale';
 import { ApiError } from '../../lib/api/client';
-import { getInvitation } from '../../lib/api/ceremony-invitations';
-import { formatCeremonyDate, formatCeremonyTime } from '../../lib/date-time';
+import {
+  createGuestMessage,
+  getInvitation,
+  listGuestMessages,
+  submitRsvp,
+} from '../../lib/api/ceremony-invitations';
+import { startPresetCeremonyMusic, type PresetPlayerHandle } from '../../lib/ceremony-audio';
+import { InvitationSite } from './site/InvitationSite';
 import './InvitationPage.css';
 
 type LoadState =
@@ -26,6 +40,12 @@ export function InvitationPage() {
   // "Try again" bumps this to repeat the request.
   const [attempt, setAttempt] = useState(0);
 
+  const [messages, setMessages] = useState<CeremonyGuestMessage[]>([]);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [needsMusicTap, setNeedsMusicTap] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const presetPlayerRef = useRef<PresetPlayerHandle | null>(null);
+
   const link = `${organizationSlug}/${weddingSlug}`;
   const state: LoadState =
     result?.link === link && result.attempt === attempt ? result.state : LOADING;
@@ -46,19 +66,145 @@ export function InvitationPage() {
         setResult({ link, attempt, state: { status: failed } });
       },
     );
+
+    listGuestMessages(organizationSlug, weddingSlug).then(
+      (rows) => {
+        if (!cancelled) {
+          setMessages(rows);
+        }
+      },
+      () => {
+        // Ignore transient message load failures so the invitation always stays visible.
+      },
+    );
+
     return () => {
       cancelled = true;
     };
   }, [link, organizationSlug, weddingSlug, attempt]);
 
+  const loadedInvitation = state.status === 'loaded' ? state.invitation : null;
+  const loadedMusic = loadedInvitation?.music ?? null;
+
   useEffect(() => {
-    if (state.status === 'loaded') {
-      document.title = `${state.invitation.title} · ${dictionaryFor(state.invitation.language).brand}`;
+    if (loadedInvitation) {
+      document.title = `${loadedInvitation.title} · ${dictionaryFor(loadedInvitation.language).brand}`;
     }
-  }, [state]);
+  }, [loadedInvitation]);
+
+  useEffect(() => {
+    if (!loadedMusic) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const tryStartAudio = () => {
+      if (cancelled) return;
+      if (loadedMusic.url && audioRef.current) {
+        const audio = audioRef.current;
+        if (typeof audio.play === 'function') {
+          void Promise.resolve(audio.play()).then(
+            () => {
+              if (!cancelled) {
+                setMusicPlaying(true);
+                setNeedsMusicTap(false);
+              }
+            },
+            () => {
+              if (!cancelled) {
+                setMusicPlaying(false);
+                setNeedsMusicTap(true);
+              }
+            },
+          );
+        }
+        return;
+      }
+
+      if (loadedMusic.preset) {
+        presetPlayerRef.current?.stop();
+        const handle = startPresetCeremonyMusic(loadedMusic.preset);
+        presetPlayerRef.current = handle;
+        if (handle) {
+          Promise.resolve().then(() => {
+            if (!cancelled) {
+              setMusicPlaying(true);
+              setNeedsMusicTap(false);
+            }
+          });
+        }
+      }
+    };
+
+    tryStartAudio();
+
+    const unlockOnGesture = () => {
+      if (!presetPlayerRef.current && (!audioRef.current || audioRef.current.paused)) {
+        tryStartAudio();
+      } else if (loadedMusic.url && audioRef.current?.paused) {
+        tryStartAudio();
+      }
+    };
+
+    window.addEventListener('pointerdown', unlockOnGesture, { once: true });
+    window.addEventListener('keydown', unlockOnGesture, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+      presetPlayerRef.current?.stop();
+      presetPlayerRef.current = null;
+    };
+  }, [loadedMusic]);
+
+  function toggleMusic() {
+    if (!loadedMusic) return;
+    if (loadedMusic.url && audioRef.current) {
+      if (musicPlaying) {
+        audioRef.current.pause();
+        setMusicPlaying(false);
+      } else if (typeof audioRef.current.play === 'function') {
+        void Promise.resolve(audioRef.current.play()).then(
+          () => {
+            setMusicPlaying(true);
+            setNeedsMusicTap(false);
+          },
+          () => {
+            setNeedsMusicTap(true);
+          },
+        );
+      }
+      return;
+    }
+
+    if (loadedMusic.preset) {
+      if (musicPlaying) {
+        presetPlayerRef.current?.stop();
+        presetPlayerRef.current = null;
+        setMusicPlaying(false);
+      } else {
+        presetPlayerRef.current = startPresetCeremonyMusic(loadedMusic.preset);
+        setMusicPlaying(true);
+        setNeedsMusicTap(false);
+      }
+    }
+  }
 
   function retry() {
     setAttempt((current) => current + 1);
+  }
+
+  /** Adds a wish to the book as soon as the API has it, so the guest sees it without reloading. */
+  async function sendWish(input: { guestName: string; message: string }) {
+    const created = await createGuestMessage(organizationSlug, weddingSlug, input);
+    setMessages((current) => [created, ...current]);
+    return created;
+  }
+
+  function sendRsvp(input: CeremonyRsvpInput): Promise<CeremonyRsvpReceipt> {
+    return submitRsvp({ organizationSlug, slug: weddingSlug }, input);
   }
 
   if (state.status !== 'loaded') {
@@ -88,45 +234,55 @@ export function InvitationPage() {
   }
 
   const { invitation } = state;
-  const t = dictionaryFor(invitation.language);
-  const { ceremony } = invitation;
+  const langDict = dictionaryFor(invitation.language);
+  const palette = resolveInvitationPalette(invitation.colors);
+  const pageStyle = {
+    '--invitation-backdrop': palette.pageBackground,
+  } as CSSProperties;
+
+  const musicLabel = (() => {
+    if (!invitation.music) return '';
+    if (invitation.music.title) return invitation.music.title;
+    const preset = findMusicPreset(invitation.music.preset);
+    if (!preset) return langDict.invitation.musicPlay;
+    return presetLabel(preset, invitation.language);
+  })();
 
   return (
-    <main className="invitation-page">
-      <article className="invitation" lang={invitation.language}>
-        <p className="invitation__brand">{t.brand}</p>
-        <h1 className="invitation__couple">
-          <span>{invitation.groomName}</span>{' '}
-          <span className="invitation__ampersand" aria-hidden="true">
-            &amp;
-          </span>{' '}
-          <span>{invitation.brideName}</span>
-        </h1>
-        <p className="invitation__line">{t.invitation.inviteLine}</p>
+    <div className="invitation-page" style={pageStyle}>
+      {invitation.music?.url ? (
+        // The song itself. Its play and pause are decided by the button in the corner.
+        <audio
+          ref={audioRef}
+          src={invitation.music.url}
+          autoPlay
+          loop
+          playsInline
+          preload="auto"
+          onPlay={() => {
+            setMusicPlaying(true);
+            setNeedsMusicTap(false);
+          }}
+          onPause={() => setMusicPlaying(false)}
+        />
+      ) : null}
 
-        <dl className="invitation__details">
-          <div className="invitation__detail">
-            <dt>{t.invitation.ceremony}</dt>
-            <dd>
-              <span>
-                {formatCeremonyDate(ceremony.startsAt, invitation.timeZone, invitation.language)}
-              </span>
-              <span>
-                {formatCeremonyTime(ceremony.startsAt, invitation.timeZone, invitation.language)}
-              </span>
-            </dd>
-          </div>
-          <div className="invitation__detail">
-            <dt>{t.invitation.venue}</dt>
-            <dd>
-              <span>{ceremony.venueName}</span>
-              {ceremony.venueAddress && <span>{ceremony.venueAddress}</span>}
-            </dd>
-          </div>
-        </dl>
-
-        {invitation.message && <p className="invitation__message">{invitation.message}</p>}
-      </article>
-    </main>
+      <InvitationSite
+        invitation={invitation}
+        messages={messages}
+        sendWish={sendWish}
+        sendRsvp={sendRsvp}
+        music={
+          invitation.music
+            ? {
+                label: musicLabel,
+                playing: musicPlaying,
+                needsTap: needsMusicTap,
+                onToggle: toggleMusic,
+              }
+            : null
+        }
+      />
+    </div>
   );
 }

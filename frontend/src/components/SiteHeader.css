@@ -1,8 +1,17 @@
 .site-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem 1.25rem;
   padding: 1.25rem 0;
+}
+
+.site-header__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
 }
 
 .site-header__brand {
@@ -12,4 +21,31 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-decoration: none;
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.site-header__link {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.site-header__link:hover {
+  color: var(--color-ink);
+}
+
+.site-header__link--active {
+  background: var(--color-line);
+  color: var(--color-ink);
 }

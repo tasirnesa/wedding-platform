@@ -14,6 +14,11 @@ const envSchema = z.object({
     })
     .default(PLATFORM_DEFAULTS.TIMEZONE),
   DEFAULT_CURRENCY: z.string().min(3).max(3).default(PLATFORM_DEFAULTS.CURRENCY),
+  // Folder photos are saved in, relative to where the API is started from.
+  UPLOAD_DIR: z.string().min(1).default('uploads'),
+  AUTH_SECRET: z.string().min(16).default('wedora-local-dev-secret-key'),
+  // Where the web app is reached, so QR codes can carry a full address a scan opens.
+  PUBLIC_APP_URL: z.string().trim().min(1).default('http://localhost:5173'),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

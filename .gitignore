@@ -24,6 +24,11 @@ coverage/
 *.sqlite
 *.sqlite3
 
+# Photos uploaded through the app
+# They belong to the people who uploaded them and stay on the server.
+backend/uploads/
+/uploads/
+
 # Logs & OS files
 logs/
 *.log

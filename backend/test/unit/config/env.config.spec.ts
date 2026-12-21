@@ -11,7 +11,17 @@ describe('validateEnv', () => {
       DATABASE_URL: databaseUrl,
       APP_TIMEZONE: PLATFORM_DEFAULTS.TIMEZONE,
       DEFAULT_CURRENCY: PLATFORM_DEFAULTS.CURRENCY,
+      UPLOAD_DIR: 'uploads',
+      AUTH_SECRET: 'wedora-local-dev-secret-key',
+      PUBLIC_APP_URL: 'http://localhost:5173',
     });
+  });
+
+  it('saves photos in the folder it is given', () => {
+    expect(validateEnv({ DATABASE_URL: databaseUrl, UPLOAD_DIR: 'D:/photos' }).UPLOAD_DIR).toBe(
+      'D:/photos',
+    );
+    expect(() => validateEnv({ DATABASE_URL: databaseUrl, UPLOAD_DIR: '' })).toThrow(/UPLOAD_DIR/);
   });
 
   it('converts PORT from a string to a number', () => {

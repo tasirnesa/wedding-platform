@@ -2,11 +2,12 @@ import { createContext, useContext } from 'react';
 import type { SupportedLocale } from '@wedora/shared';
 import en from './en/common.json';
 import am from './am/common.json';
+import om from './om/common.json';
 
 /** The English file defines the shape every translation must have. */
 export type Dictionary = typeof en;
 
-const dictionaries: Record<SupportedLocale, Dictionary> = { en, am };
+const dictionaries: Record<SupportedLocale, Dictionary> = { en, am, om };
 
 export interface LocaleState {
   locale: SupportedLocale;
@@ -28,5 +29,7 @@ export function useLocale(): LocaleState {
 
 /** Translations for a language the API named, falling back to English if it is unknown. */
 export function dictionaryFor(language: string): Dictionary {
-  return language === 'am' ? dictionaries.am : dictionaries.en;
+  if (language === 'am') return dictionaries.am;
+  if (language === 'om') return dictionaries.om;
+  return dictionaries.en;
 }

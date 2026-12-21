@@ -1,5 +1,6 @@
-import { BadRequestException, PipeTransform } from '@nestjs/common';
+import { PipeTransform } from '@nestjs/common';
 import { z } from 'zod';
+import { validationFailed } from '../utils/validation-failed';
 
 /**
  * Validates a request value against a Zod schema and hands the parsed result to the handler.
@@ -11,13 +12,12 @@ export class ZodValidationPipe<T extends z.ZodType> implements PipeTransform {
   transform(value: unknown): z.infer<T> {
     const result = this.schema.safeParse(value);
     if (!result.success) {
-      throw new BadRequestException({
-        message: 'Validation failed',
-        errors: result.error.issues.map((issue) => ({
+      throw validationFailed(
+        result.error.issues.map((issue) => ({
           path: issue.path.join('.'),
           message: issue.message,
         })),
-      });
+      );
     }
     return result.data;
   }

@@ -26,10 +26,24 @@
   resize: vertical;
 }
 
+/* A file picker brings its own button. The box the other controls sit in would crowd it. */
+.field input[type='file'] {
+  padding: 0.45rem 0;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+}
+
 .field--invalid input,
 .field--invalid select,
 .field--invalid textarea {
   border-color: var(--color-error);
+}
+
+.field__help {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }
 
 .field__error {

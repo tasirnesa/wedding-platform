@@ -4,15 +4,83 @@
   gap: 1.5rem;
 }
 
+.create__studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.create__form {
+  min-width: 0;
+}
+
+.create__studio-panel {
+  position: sticky;
+  top: 1.25rem;
+  min-width: 0;
+}
+
+/* The live preview: the invitation as a phone shows it, beside the form. */
+
+.create__preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.create__preview-label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.studio-phone {
+  width: min(100%, 23rem);
+  margin: 0 auto;
+  padding: 0.55rem;
+  border: 1px solid #3a312b;
+  border-radius: 2.4rem;
+  background: linear-gradient(180deg, #2b2420, #17120f);
+  box-shadow: 0 22px 44px -26px rgba(36, 29, 25, 0.75);
+}
+
+.studio-phone__screen {
+  /* Laid out on its own, which keeps the invitation's full-screen parts, such as the photo
+     viewer, inside the phone instead of over the whole studio. */
+  contain: layout;
+  height: clamp(20rem, calc(100vh - 10rem), 36rem);
+  overflow-y: auto;
+  border-radius: 1.9rem;
+  background: #fff;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+}
+
+.create__status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.create__status p {
+  margin: 0;
+}
+
+.create__header {
+  margin-bottom: 1.5rem;
+}
+
 .create__title {
   margin: 0 0 0.25rem;
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.65rem;
   font-weight: 400;
 }
 
 .create__subtitle {
-  margin: 0 0 1.75rem;
+  margin: 0;
   color: var(--color-muted);
 }
 
@@ -22,15 +90,148 @@
   gap: 1rem;
 }
 
+.create__remove-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: -0.35rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.create__map-auto {
+  margin: -0.5rem 0 0.85rem;
+}
+
+.create__map-optional {
+  margin: 0 0 1rem;
+}
+
+.create__map-summary {
+  color: var(--color-accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create__map-optional-body {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-paper);
+}
+
+.create__map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: -0.35rem;
+}
+
+.create__map-actions .link-button {
+  font-size: 0.86rem;
+}
+
+.create__map-error {
+  margin: 0.45rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
+
+.create__map-preview {
+  display: block;
+  width: 100%;
+  height: 10rem;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+}
+
+.create__music-box {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-paper);
+}
+
+.create__music-heading {
+  margin: 0 0 0.2rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.create__music-help {
+  margin: 0 0 0.85rem;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
+
+.create__music-audio {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
 .create__failure {
   margin: 0 0 1rem;
   color: var(--color-error);
   font-weight: 600;
 }
 
+.create__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
 .card--success {
   border-color: #cfe0c6;
   background: var(--color-success-bg);
+}
+
+.create__created-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.create__created-info {
+  min-width: 0;
+}
+
+.create__created-preview {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+}
+
+.create__created-preview .invitation {
+  max-width: 17.5rem;
+  padding: 1.15rem 1rem;
+}
+
+.create__created-preview .invitation__couple {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.create__created-preview .invitation__line,
+.create__created-preview .invitation__message {
+  font-size: 0.8rem;
+}
+
+.create__created-preview .invitation__details {
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+
+.create__created-preview .invitation__detail dd {
+  font-size: 0.82rem;
 }
 
 .create__result-title {
@@ -60,8 +261,23 @@
   font: inherit;
 }
 
+.create__result-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.create__list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
 .create__list-title {
-  margin: 1rem 0 0.75rem;
+  margin: 0;
   font-size: 1.25rem;
 }
 
@@ -79,15 +295,38 @@
 .create__item {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
+  gap: 0.35rem 1rem;
   padding: 0.75rem 0;
   border-top: 1px solid var(--color-line);
 }
 
-.create__item a {
+.create__item-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.create__item-swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid;
+  border-radius: 4px;
+}
+
+.create__item-title-group a {
   color: inherit;
   font-weight: 600;
+}
+
+.create__item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
 }
 
 .create__item-when {
@@ -95,10 +334,428 @@
   font-size: 0.95rem;
 }
 
+/* The groups the form is made of, such as "Our story" or "Photos". */
+
+.create__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0.35rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  /* A link of the section list brings the group here; leave room for the top of the window. */
+  scroll-margin-top: 1.25rem;
+}
+
+/* The legend is set across the whole width, so the rule above it reads as the group's top. */
+.create__group > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.9rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--color-ink);
+}
+
+.create__group-heading {
+  margin: 1.1rem 0 0.75rem;
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.create__group-help {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.84rem;
+}
+
+/* The list that leads to a group further down. */
+
+.studio-jump {
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-paper);
+}
+
+.studio-jump ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-jump a {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.studio-jump a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Fields side by side. */
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.studio-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Lists the couple adds to, one entry at a time. */
+
+.studio-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-row {
+  margin-bottom: 0.75rem;
+  padding: 0.9rem 0.9rem 0.55rem;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-paper);
+}
+
+.studio-row__fields {
+  min-width: 0;
+}
+
+.studio-row__fields > :last-child {
+  margin-bottom: 0;
+}
+
+.studio-row__remove,
+.studio-add,
+.studio-color__remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.studio-row__remove {
+  margin: 0.25rem 0 0.2rem;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+}
+
+.studio-row__remove:hover,
+.studio-color__remove:hover,
+.studio-photo__remove:hover {
+  color: var(--color-error);
+}
+
+.studio-add {
+  margin-bottom: 1rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px dashed var(--color-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-accent);
+}
+
+.studio-add:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-paper);
+}
+
+.studio-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.studio-add-event {
+  max-width: 16rem;
+}
+
+/* On-or-off choices written as sentences. */
+
+.studio-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.studio-toggle input {
+  flex-shrink: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--color-accent);
+}
+
+/* The fields a switched-on choice adds underneath it. */
+.studio-indent {
+  margin: 0 0 1rem 1.65rem;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--color-line);
+}
+
+/* Photos that were added. */
+
+.studio-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-photo {
+  position: relative;
+  width: 7rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-paper);
+}
+
+.studio-photos .studio-photo {
+  width: auto;
+}
+
+.studio-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.studio-photo__remove {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(36, 29, 25, 0.82);
+  color: #fff;
+  cursor: pointer;
+}
+
+.studio-photo__remove:hover {
+  background: var(--color-error);
+}
+
+/* The colours of the dress code. */
+
+.studio-colors {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 16rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.studio-color {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.studio-color__well {
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.studio-color__code {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-color__hex,
+.studio-color__remove {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-card);
+  color: inherit;
+}
+
+.studio-color__hex {
+  width: 100%;
+  font: inherit;
+}
+
+.studio-color__remove {
+  color: var(--color-muted);
+}
+
+.studio-color__code .field__error {
+  margin-top: 0.3rem;
+}
+
+/* The designs, as a choice of three. */
+
+.studio-radios {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.studio-radios > legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.studio-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.studio-style {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.8rem 0.5rem 0.65rem;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-card);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.studio-style:hover {
+  border-color: var(--color-accent);
+}
+
+.studio-style:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.studio-style input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.studio-style:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* A glimpse of each design's lettering. */
+.studio-style__sample {
+  color: var(--color-accent);
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.studio-style__sample[data-style='classic'] {
+  font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.studio-style__sample[data-style='botanical'] {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.studio-style__sample[data-style='modern'] {
+  font-family: var(--font-ui);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The colors, at the end of the form, read as one more group of it. */
+
+.create__form > .color-picker {
+  margin-top: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.create__form > .color-picker > .color-picker__legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.create__form .color-picker__presets {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+
+@media (max-width: 56rem) {
+  .create__studio,
+  .create__created-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .create__studio-panel {
+    position: static;
+  }
+}
+
 @media (max-width: 30rem) {
-  .create__row {
+  .create__row,
+  .studio-grid,
+  .studio-grid--three,
+  .studio-styles {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  .studio-styles {
+    gap: 0.6rem;
   }
 
   .create__link {

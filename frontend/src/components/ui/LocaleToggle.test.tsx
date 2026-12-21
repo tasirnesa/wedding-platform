@@ -11,7 +11,7 @@ function TextInTheCurrentLanguage() {
 }
 
 describe('LocaleToggle', () => {
-  it('switches the app between English and Amharic and back', async () => {
+  it('cycles the app through English, Amharic, and Afaan Oromoo, and back', async () => {
     render(
       <LocaleProvider>
         <LocaleToggle />
@@ -23,6 +23,11 @@ describe('LocaleToggle', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'አማርኛ' }));
     expect(screen.getByText('ዲጂታል የሰርግ ጥሪ እና የበዓል አስተዳደር መድረክ')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Afaan Oromoo' }));
+    expect(
+      screen.getByText("Marsariitii Waamicha Gaa'elaa fi Bulchiinsa Ayyaanaa Dijitaalaa"),
+    ).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'English' }));
     expect(screen.getByText(/Digital Wedding Invitation/)).toBeInTheDocument();

@@ -1,0 +1,125 @@
+/* Compact, balanced proportions like a classic printed invitation card. */
+.invitation {
+  width: 100%;
+  max-width: 26rem;
+  padding: 2.15rem 1.75rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  outline: 1px solid var(--color-accent);
+  outline-offset: 6px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: 0 12px 32px rgba(36, 29, 25, 0.08);
+  text-align: center;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    outline-color 180ms ease,
+    color 180ms ease;
+}
+
+.invitation__brand {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+}
+
+.invitation__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 11.5rem;
+  margin: 1.15rem 0 0;
+  border-radius: 8px;
+  /* A tall photo is cropped to this landscape frame, keeping the upper part where faces are. */
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.invitation__couple {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 1.35rem 0 0.9rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4.5vw, 2.05rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.invitation__ampersand {
+  color: var(--color-accent);
+  font-size: 0.6em;
+  font-style: italic;
+}
+
+.invitation__line {
+  max-width: 22rem;
+  margin: 0 auto;
+  color: var(--color-muted);
+  font-size: 0.98rem;
+}
+
+.invitation__details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin: 1.5rem 0 0;
+}
+
+.invitation__detail dt {
+  margin-bottom: 0.2rem;
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Wide letter spacing is hard to read in Ethiopic script. */
+.invitation[lang='am'] .invitation__detail dt {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.invitation__detail dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.invitation__map-link {
+  align-self: center;
+  margin-top: 0.35rem;
+  color: var(--color-accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.invitation__map-frame {
+  margin: 1.25rem 0 0;
+  overflow: hidden;
+  border: 1px solid var(--color-accent);
+  border-radius: 8px;
+}
+
+.invitation__map {
+  display: block;
+  width: 100%;
+  height: 11.5rem;
+  border: 0;
+}
+
+.invitation__message {
+  max-width: 22rem;
+  margin: 1.45rem auto 0;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-style: italic;
+}

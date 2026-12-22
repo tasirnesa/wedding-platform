@@ -535,6 +535,11 @@ describe('CreateInvitationPage', () => {
       expect(await screen.findByText('Your invitation is live')).toBeInTheDocument();
       // The invitation just created. The live preview shows the site, which is no card.
       expect(screen.getAllByRole('article')).toHaveLength(1);
+      // The card is a postcard: it carries a button on each of its two sides, and turns over.
+      const flipButtons = screen.getAllByRole('button', { name: 'Turn the card over' });
+      expect(flipButtons).toHaveLength(2);
+      await userEvent.click(flipButtons[0]!);
+      expect(document.querySelector('.invitation--flipped')).not.toBeNull();
       expect(screen.getAllByRole('link', { name: 'Open dashboard' })[0]).toHaveAttribute(
         'href',
         '/dashboard',

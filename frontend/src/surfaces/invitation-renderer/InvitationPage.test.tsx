@@ -69,6 +69,12 @@ describe('InvitationPage', () => {
     // On the opening screen, under the date, and as the name of the place.
     expect(screen.getAllByText('St. Mary Church')).toHaveLength(3);
     expect(screen.getByText(/we warmly invite you to celebrate/)).toBeInTheDocument();
+
+    // The invitation sits on a moving backdrop of the couple's colors, out of the tab order.
+    const backdrop = document.querySelector('.site-backdrop');
+    expect(backdrop).not.toBeNull();
+    expect(backdrop!.getAttribute('aria-hidden')).toBe('true');
+    expect(backdrop!.querySelectorAll('i').length).toBeGreaterThanOrEqual(10);
   });
 
   it('is written in the language the couple chose', async () => {
@@ -199,6 +205,9 @@ describe('InvitationPage', () => {
     renderPage();
 
     const cover = await screen.findByRole('dialog');
+    // The front of the invitation settles petals over its own backdrop, behind the card.
+    expect(cover.querySelector('.site-cover__ornaments')).not.toBeNull();
+    expect(document.querySelector('.site-backdrop')).not.toBeNull();
     const coverPortraits = within(cover).getAllByRole('img');
     expect(coverPortraits).toHaveLength(2);
     expect(coverPortraits[0]).toHaveAccessibleName('Abebe');

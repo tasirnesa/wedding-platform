@@ -34,6 +34,12 @@ export function SiteCover({ invitation, photoUrl, t, onOpen }: SiteCoverProps) {
     <div className="site-cover" role="dialog" aria-modal="true" aria-label={t.invitation.openCover}>
       {photoUrl && <img className="site-cover__photo" src={photoUrl} alt="" aria-hidden="true" />}
       <div className="site-cover__veil" aria-hidden="true" />
+      {/* Petals settling over the front of the invitation while the guest reads it. */}
+      <span className="site-cover__ornaments" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, index) => (
+          <i key={index} />
+        ))}
+      </span>
       <div className="site-cover__card">
         {portraits.length > 0 && (
           <div className="site-cover__portraits">

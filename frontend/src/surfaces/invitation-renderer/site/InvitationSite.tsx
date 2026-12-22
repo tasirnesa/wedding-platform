@@ -44,6 +44,21 @@ export interface InvitationSiteProps {
 }
 
 /**
+ * The living backdrop behind the invitation: a soft, slowly breathing field of the couple's
+ * colors with petals drifting down across it, the way a printed wedding invitation is framed
+ * by its paper and ornaments. Decoration only: nothing here takes a pointer or a landmark.
+ */
+function SiteBackdrop() {
+  return (
+    <div className="site-backdrop" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, index) => (
+        <i key={index} />
+      ))}
+    </div>
+  );
+}
+
+/**
  * The invitation as a website: an opening screen, then one section for each part of the day in
  * the order a guest reads them, with the parts the couple left out left off.
  */
@@ -113,6 +128,7 @@ export function InvitationSite({
         data-style={site.style}
         style={style}
       >
+        <SiteBackdrop />
         <SiteCover
           invitation={invitation}
           photoUrl={invitation.photoUrl}
@@ -126,6 +142,8 @@ export function InvitationSite({
   return (
     <SitePreviewContext.Provider value={preview}>
       <div ref={root} className={siteClass} lang={language} data-style={site.style} style={style}>
+        {/* The moving backdrop the invitation sits on, behind everything the guest reads. */}
+        <SiteBackdrop />
         {/* Everything that scrolls sits in one frame, which the stylesheet measures the page by. */}
         <div className="site-frame">
           <HeroSection

@@ -2464,3 +2464,229 @@
     display: none;
   }
 }
+
+/* ---------- The living backdrop behind the invitation ---------- */
+
+/* A soft field of the couple's colors that breathes behind the card and the site, with petals
+   drifting down over it: the paper and ornaments a printed wedding invitation is framed by. */
+.invitation-site .site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      120% 80% at 16% 0%,
+      color-mix(in srgb, var(--site-soft) 70%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      120% 90% at 84% 100%,
+      color-mix(in srgb, var(--site-accent) 9%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--site-bg) 92%, #ffffff),
+      var(--site-bg) 45%,
+      color-mix(in srgb, var(--site-bg) 94%, var(--site-shade))
+    );
+  animation: site-backdrop-glow 26s ease-in-out infinite alternate;
+}
+.invitation-site .site-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(
+      closest-side at 30% 22%,
+      color-mix(in srgb, var(--site-accent) 13%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      closest-side at 72% 78%,
+      color-mix(in srgb, var(--site-soft) 55%, transparent),
+      transparent
+    );
+  filter: blur(2px);
+  animation: site-backdrop-float 34s ease-in-out infinite alternate;
+}
+@keyframes site-backdrop-glow {
+  to {
+    transform: scale(1.045);
+  }
+}
+@keyframes site-backdrop-float {
+  to {
+    transform: translate3d(4%, -3%, 0) scale(1.08);
+  }
+}
+
+/* The drifting motifs. Classic carries soft petals, botanical leaves, modern bokeh circles;
+   every one keeps to the couple's palette and never comes near the foreground's contrast. */
+.site-backdrop i,
+.site-cover__ornaments i {
+  position: absolute;
+  top: -14%;
+  left: 8%;
+  width: clamp(0.9rem, 3.2cqw, 1.9rem);
+  height: clamp(1.2rem, 4.2cqw, 2.5rem);
+  opacity: 0;
+  border-radius: 100% 4px 100% 4px;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--site-accent) 55%, transparent),
+    color-mix(in srgb, var(--site-soft) 80%, transparent)
+  );
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--site-accent) 22%, transparent);
+  transform: scale(var(--s, 1));
+  animation: site-drift var(--t, 22s) linear var(--d, 0s) infinite;
+}
+.invitation-site[data-style='botanical'] .site-backdrop i,
+.invitation-site[data-style='botanical'] + .site-cover .site-cover__ornaments i {
+  border-radius: 4px 100% 4px 100%;
+}
+.invitation-site[data-style='modern'] .site-backdrop i {
+  width: clamp(1.4rem, 5cqw, 3.4rem);
+  height: clamp(1.4rem, 5cqw, 3.4rem);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+.site-cover__ornaments i {
+  border-radius: 100% 4px 100% 4px;
+}
+
+/* Where each motif starts, how big it is, and how long its way down takes. */
+.site-backdrop i:nth-child(1),
+.site-cover__ornaments i:nth-child(1) {
+  left: 5%;
+  --d: 0s;
+  --t: 21s;
+  --s: 0.85;
+}
+.site-backdrop i:nth-child(2),
+.site-cover__ornaments i:nth-child(2) {
+  left: 14%;
+  --d: 4s;
+  --t: 26s;
+  --s: 1.15;
+}
+.site-backdrop i:nth-child(3),
+.site-cover__ornaments i:nth-child(3) {
+  left: 24%;
+  --d: 9s;
+  --t: 19s;
+  --s: 0.7;
+}
+.site-backdrop i:nth-child(4),
+.site-cover__ornaments i:nth-child(4) {
+  left: 35%;
+  --d: 2s;
+  --t: 24s;
+  --s: 1;
+}
+.site-backdrop i:nth-child(5),
+.site-cover__ornaments i:nth-child(5) {
+  left: 46%;
+  --d: 12s;
+  --t: 29s;
+  --s: 1.25;
+}
+.site-backdrop i:nth-child(6),
+.site-cover__ornaments i:nth-child(6) {
+  left: 57%;
+  --d: 6s;
+  --t: 20s;
+  --s: 0.8;
+}
+.site-backdrop i:nth-child(7),
+.site-cover__ornaments i:nth-child(7) {
+  left: 68%;
+  --d: 15s;
+  --t: 27s;
+  --s: 1.05;
+}
+.site-backdrop i:nth-child(8),
+.site-cover__ornaments i:nth-child(8) {
+  left: 78%;
+  --d: 3s;
+  --t: 23s;
+  --s: 0.9;
+}
+.site-backdrop i:nth-child(9) {
+  left: 88%;
+  --d: 11s;
+  --t: 25s;
+  --s: 1.2;
+}
+.site-backdrop i:nth-child(10) {
+  left: 33%;
+  --d: 18s;
+  --t: 31s;
+  --s: 0.65;
+}
+.site-backdrop i:nth-child(11) {
+  left: 62%;
+  --d: 8s;
+  --t: 22s;
+  --s: 1.1;
+}
+.site-backdrop i:nth-child(12) {
+  left: 92%;
+  --d: 14s;
+  --t: 28s;
+  --s: 0.75;
+}
+
+@keyframes site-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -6vh, 0) rotate(0deg) scale(var(--s, 1));
+  }
+  12% {
+    opacity: 0.5;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6vw, 112vh, 0) rotate(320deg) scale(var(--s, 1));
+  }
+}
+
+/* The front of the invitation carries the same settling petals behind its card. */
+.site-cover__ornaments {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Everything the guest reads stays above the moving backdrop. */
+.invitation-site .site-frame {
+  position: relative;
+  z-index: 1;
+}
+
+/* The studio keeps its preview calm: the paper is there, the drift is not. */
+.invitation-site--preview .site-backdrop i,
+.invitation-site--preview .site-cover__ornaments i {
+  animation: none !important;
+  opacity: 0.16;
+}
+
+/* A guest who asked for less motion keeps the framed paper without the drift. */
+@media (prefers-reduced-motion: reduce) {
+  .invitation-site .site-backdrop,
+  .invitation-site .site-backdrop::after,
+  .site-backdrop i,
+  .site-cover__ornaments i {
+    animation: none !important;
+  }
+  .site-backdrop i,
+  .site-cover__ornaments i {
+    opacity: 0.12;
+  }
+}
